@@ -32,10 +32,15 @@ button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:tra
 /* ---------- Hero ---------- */
 .hero{position:relative;overflow:hidden;padding:18px 18px 92px;background:linear-gradient(#ffb43a,#ff8a1f)}
 .rays{position:absolute;left:50%;top:58%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;border-radius:50%;
-  background:repeating-conic-gradient(rgba(255,255,255,.16) 0 10deg,transparent 10deg 20deg);animation:spin 60s linear infinite;pointer-events:none}
+  background:repeating-conic-gradient(rgba(255,255,255,.16) 0 10deg,transparent 10deg 20deg);pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
+.hero{content-visibility:auto;contain-intrinsic-size:auto 420px}
+#grid{contain-intrinsic-size:auto 2000px}
+/* fenêtre ouverte : la page derrière n'est plus redessinée (ouverture et fermeture 2× plus rapides) */
+body.ouvert #grid,body.ouvert .hero{content-visibility:hidden}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .floaty .ic{width:100%;height:100%}
-.floaty{position:absolute;opacity:.9;animation:float 7s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(59,35,20,.25))}
+.floaty{position:absolute;opacity:.9;animation:float 7s ease-in-out infinite;pointer-events:none}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-18px) rotate(12deg)}}
 .top{position:relative;z-index:3;display:flex;justify-content:flex-end;max-width:1150px;margin:auto}
 .langs{display:flex;gap:4px;background:#fff;border:3px solid var(--o);padding:4px;border-radius:999px;box-shadow:0 4px 0 var(--o)}
@@ -83,7 +88,7 @@ button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:tra
 
 /* ---------- Barre ---------- */
 .bar{position:sticky;top:0;z-index:20;margin-top:16px;transition:background .3s}
-.bar.stuck{background:rgba(255,226,122,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 0 rgba(59,35,20,.15)}
+.bar.stuck{background:#ffe27a;box-shadow:0 4px 0 rgba(59,35,20,.15)}
 .bar-in{max-width:1150px;margin:auto;padding:12px 16px 2px}
 .search{display:flex;gap:10px}
 .search label{flex:1;position:relative}
@@ -98,6 +103,7 @@ button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:tra
 @keyframes roll{to{transform:rotate(720deg) scale(1.1)}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 14px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chip.plus{grid-column:1/-1;justify-self:center;font-size:17px;padding:10px 26px}
 .chip{flex:none;border:3px solid var(--o);background:#fff;border-radius:999px;padding:7px 15px;font-size:14.5px;font-weight:800;box-shadow:0 4px 0 var(--o);transition:transform .25s var(--bounce),background .2s}
 .chip:hover{transform:translateY(-2px)}
 .chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--o)}
@@ -108,6 +114,7 @@ main{max-width:1150px;margin:auto;padding:4px 16px 60px}
 .count{display:inline-block;background:var(--o);color:#fff;font-size:13px;padding:4px 12px;border-radius:999px;margin:4px 2px 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .card{position:relative;text-align:start;border:3px solid var(--o);background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 0 var(--o);opacity:0;transition:transform .3s var(--bounce),box-shadow .2s}
+.card{content-visibility:auto;contain-intrinsic-size:auto 150px}
 .card.in{opacity:1;animation:pop .55s var(--bounce) var(--d,0ms) backwards}
 .card:hover{transform:translateY(-5px) rotate(-1deg)}
 .card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--o)}
@@ -127,13 +134,13 @@ main{max-width:1150px;margin:auto;padding:4px 16px 60px}
 /* ---------- Fiche ---------- */
 dialog{border:4px solid var(--o);padding:0;width:min(760px,100vw);max-width:100vw;max-height:92vh;border-radius:30px;background:var(--bg);color:var(--o);overflow:hidden;box-shadow:0 10px 0 var(--o)}
 dialog[open]{animation:dpop .5s var(--bounce)}
-dialog::backdrop{background:rgba(59,35,20,.55);backdrop-filter:blur(4px);animation:fade .3s}
+dialog::backdrop{background:rgba(59,35,20,.6);animation:fade .3s}
 @keyframes dpop{from{opacity:0;transform:scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}}
 @media (max-width:640px){dialog{margin:auto 0 0;border-radius:30px 30px 0 0;border-bottom:0;max-height:94vh}dialog[open]{animation:up .5s var(--bounce)}@keyframes up{from{transform:translateY(100%)}to{transform:none}}}
 .scroll{max-height:92vh;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(#ffd23f 2px,transparent 2.6px) 0 0/22px 22px,var(--bg)}
 .shead{position:relative;overflow:hidden;padding:64px 20px 22px;background:var(--c);border-bottom:4px solid var(--o);color:#fff}
-.shead::before{content:"";position:absolute;left:50%;top:40%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(rgba(255,255,255,.14) 0 9deg,transparent 9deg 18deg);animation:spin 50s linear infinite}
+.shead::before{content:"";position:absolute;left:50%;top:40%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(rgba(255,255,255,.14) 0 9deg,transparent 9deg 18deg)}
 .shead>*{position:relative}
 .shead .bigflag{overflow:hidden;width:76px;height:76px;border-radius:50%;background:#fff;border:4px solid var(--o);display:grid;place-items:center;font-size:44px;box-shadow:0 5px 0 var(--o);animation:wave 3s ease-in-out infinite}
 .shead h2{font-family:var(--title);font-weight:400;font-size:clamp(28px,6vw,42px);margin:12px 0 4px;line-height:1.05;--sw:8px;text-shadow:0 4px 0 var(--o)}
@@ -285,10 +292,10 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
 <footer id="foot"></footer>
 <dialog id="dlg"><div class="scroll" id="sheet"></div></dialog>
 
-<script src="recettes.js?v=1797363966"></script>
-<script src="recettes-plus.js?v=1797363966"></script>
-<script src="recettes-gen.js?v=1797363966"></script>
-<script src="recettes-variantes.js?v=1797363966"></script>
+<script src="recettes.js?v=1797368935"></script>
+<script src="recettes-plus.js?v=1797368935"></script>
+<script src="recettes-gen.js?v=1797368935"></script>
+<script src="recettes-variantes.js?v=1797368935"></script>
 <script>
 /* ---------- Textes de l'interface (6 langues) ---------- */
 const T = {
@@ -384,7 +391,7 @@ function tx(d) {
 function chargerLangue(l, fin) {
   if (l === 'fr' || TR[l]) return fin();
   const s = document.createElement('script');
-  s.src = 'tr-' + l + '.js?v=1797363966'; s.onload = s.onerror = fin;
+  s.src = 'tr-' + l + '.js?v=1797368935'; s.onload = s.onerror = fin;
   document.head.appendChild(s);
 }
 
@@ -446,25 +453,29 @@ function carteP(p, i) {
         <ul>${p.plats.slice(0, 4).map(d => `<li>${ic(TYPES[d.type].e)} ${esc(tx(d).n)}</li>`).join('')}${p.plats.length > 4 ? `<li>+${p.plats.length - 4}</li>` : ''}</ul>
       </button>`;
 }
+let montrer = 60;
 function render() {
   const q = norm($('q').value.trim());
   let html, n;
   if (q || region === 'Favoris') {
+    const sc = new Map();
     let res = TOUS.filter(d => {
       const p = PAYS[d.pays];
       if (region === 'Favoris' && !favs.has(keyOf(d))) return false;
       if (!dansRegion(p)) return false;
-      return !q || score(d, q) < 3;
-    }).sort((a, b) => q ? score(a, q) - score(b, q) : 0);
+      if (!q) return true;
+      const v = score(d, q); sc.set(d, v); return v < 3;
+    }).sort((a, b) => q ? sc.get(a) - sc.get(b) : 0);
     /* le nom d'un pays tapé : sa carte en premier, et pas de résultats approximatifs d'ailleurs */
     const qs = simp(q), paysQ = q && region !== 'Favoris' ? LISTE.filter(p => dansRegion(p) && [simp(nomPays(p)), simp(p.pays)].some(a => a.includes(qs) || (qs.length >= 4 && lev(qs, a, 1) <= 1))) : [];
-    if (paysQ.length) res = res.filter(d => paysQ.includes(PAYS[d.pays]) || score(d, q) < 2);
+    if (paysQ.length) res = res.filter(d => paysQ.includes(PAYS[d.pays]) || sc.get(d) < 2);
     n = (paysQ.length ? paysQ.length + ' ' + t().pays + ' · ' : '') + t().results(res.length);
-    html = paysQ.map(carteP).join('') + res.map((d, i) => { const p = PAYS[d.pays], x = tx(d); return `
+    const reste = res.length - montrer;
+    html = paysQ.map(carteP).join('') + res.slice(0, montrer).map((d, i) => { const p = PAYS[d.pays], x = tx(d); return `
       <button class="card dish" style="--c:${REGIONS[p.region].c};--d:${Math.min(i, 12) * 45}ms" data-p="${esc(d.pays)}" data-d="${esc(d.plat)}">
         <div class="head"><div class="flag">${fl(p)}</div><div><b>${esc(x.n)}</b><span class="reg">${esc(nomPays(p))}</span></div>${favs.has(keyOf(d)) ? `<span class="n">${ic('coeur')}</span>` : ''}</div>
         <div class="meta"><span>${ic(TYPES[d.type].e)} ${typT(d.type)}</span><span>${ic('horloge')} ${esc(x.t)}</span></div>
-      </button>`; }).join('');
+      </button>`; }).join('') + (reste > 0 ? `<button class="chip plus" id="plus">+${reste}</button>` : '');
     if (!res.length && !paysQ.length) html = `<div class="empty"><img src="globo.svg" alt="">${region === 'Favoris' && !q ? t().nofav : t().none}</div>`;
     if (q) html += web($('q').value.trim());
   } else {
@@ -474,6 +485,7 @@ function render() {
   }
   $('count').textContent = n;
   $('grid').innerHTML = html;
+  const pl = $('plus'); if (pl) pl.onclick = () => { montrer += 60; render(); };
   $('grid').querySelectorAll('.card').forEach(c => {
     io.observe(c);
     c.onclick = () => ouvrir(c.dataset.p, c.dataset.d && PAYS[c.dataset.p].plats.find(d => d.plat === c.dataset.d));
@@ -582,7 +594,7 @@ function ouvrir(pays, plat) {
   const p = PAYS[pays];
   $('dlg').style.setProperty('--c', REGIONS[p.region].c);
   plat ? recette(p, plat) : listePlats(p, 'Tous');
-  if (!$('dlg').open) $('dlg').showModal();
+  if (!$('dlg').open) { document.body.classList.add('ouvert'); $('dlg').showModal(); }
 }
 function listePlats(p, filtre) {
   const types = [...new Set(p.plats.map(d => d.type))];
@@ -680,7 +692,8 @@ function confettis() {
 
 /* ---------- Divers ---------- */
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
-$('q').addEventListener('input', render);
+$('dlg').addEventListener('close', () => document.body.classList.remove('ouvert'));
+let tq; $('q').addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { montrer = 60; render(); }, 120); });
 function surprise(btn) {
   btn.classList.remove('roll'); void btn.offsetWidth; btn.classList.add('roll');
   const pool = TOUS.filter(d => dansRegion(PAYS[d.pays]));

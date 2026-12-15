@@ -285,9 +285,10 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
 <footer id="foot"></footer>
 <dialog id="dlg"><div class="scroll" id="sheet"></div></dialog>
 
-<script src="recettes.js?v=1797363163"></script>
-<script src="recettes-plus.js?v=1797363163"></script>
-<script src="recettes-gen.js?v=1797363163"></script>
+<script src="recettes.js?v=1797363966"></script>
+<script src="recettes-plus.js?v=1797363966"></script>
+<script src="recettes-gen.js?v=1797363966"></script>
+<script src="recettes-variantes.js?v=1797363966"></script>
 <script>
 /* ---------- Textes de l'interface (6 langues) ---------- */
 const T = {
@@ -343,11 +344,17 @@ for (const l of RECETTES_BRUTES.trim().split('\n')) {
   PAYS[pays] = { pays, flag, region, iso, plats: [] };
   PAYS[pays].plats.push({ pays, type: SOUPE.test(plat) ? 'Soupe' : 'Plat', plat, desc, temps, ing: ing.split(';'), et: et.split(';') });
 }
-for (const l of (RECETTES_PLUS + '\n' + (typeof RECETTES_GEN === 'string' ? RECETTES_GEN : '')).trim().split('\n')) {
+for (const l of (RECETTES_PLUS + '\n' + (typeof RECETTES_GEN === 'string' ? RECETTES_GEN : '') + '\n' + (typeof RECETTES_VAR === 'string' ? RECETTES_VAR : '')).trim().split('\n')) {
   const [pays, type, plat, desc, temps, ing, et] = l.split('|');
   if (PAYS[pays]) PAYS[pays].plats.push({ pays, type, plat, desc, temps, ing: ing.split(';'), et: et.split(';') });
 }
 const LISTE = Object.values(PAYS);
+/* un pays peut appartenir à plusieurs régions : la Méditerranée et le Moyen-Orient se rangent aussi dans leur continent */
+const CONTINENTS = { France:['Europe'], Italie:['Europe'], Espagne:['Europe'], 'Grèce':['Europe'], Chypre:['Europe','Asie'], Malte:['Europe'], Croatie:['Europe'], 'Slovénie':['Europe'],
+  Albanie:['Europe'], 'Monténégro':['Europe'], Monaco:['Europe'], Turquie:['Europe','Asie','Moyen-Orient'], Liban:['Moyen-Orient','Asie'], 'Israël':['Moyen-Orient','Asie'],
+  'Égypte':['Afrique','Moyen-Orient'], Libye:['Afrique'], Tunisie:['Afrique'], 'Algérie':['Afrique'], Maroc:['Afrique'] };
+LISTE.forEach(p => p.regions = [p.region, ...(CONTINENTS[p.pays] || []), ...(p.region === 'Moyen-Orient' ? ['Asie'] : [])]);
+const dansRegion = p => ['Tous', 'Favoris'].includes(region) || p.regions.includes(region);
 const TOUS = LISTE.flatMap(p => p.plats);
 window.TR = window.TR || {};
 
@@ -377,7 +384,7 @@ function tx(d) {
 function chargerLangue(l, fin) {
   if (l === 'fr' || TR[l]) return fin();
   const s = document.createElement('script');
-  s.src = 'tr-' + l + '.js?v=1797363163'; s.onload = s.onerror = fin;
+  s.src = 'tr-' + l + '.js?v=1797363966'; s.onload = s.onerror = fin;
   document.head.appendChild(s);
 }
 
@@ -432,32 +439,38 @@ function chips() {
 /* ---------- Apparition au défilement ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px' });
 
+function carteP(p, i) {
+  return `
+      <button class="card" style="--c:${REGIONS[p.region].c};--d:${(i % 12) * 45}ms" data-p="${esc(p.pays)}">
+        <div class="head"><div class="flag">${fl(p)}</div><div><b>${esc(nomPays(p))}</b><span class="reg">${ic(REGIONS[p.region].e)} ${regT(p.region)}</span></div><span class="n">${t().dishes(p.plats.length)}</span></div>
+        <ul>${p.plats.slice(0, 4).map(d => `<li>${ic(TYPES[d.type].e)} ${esc(tx(d).n)}</li>`).join('')}${p.plats.length > 4 ? `<li>+${p.plats.length - 4}</li>` : ''}</ul>
+      </button>`;
+}
 function render() {
   const q = norm($('q').value.trim());
   let html, n;
   if (q || region === 'Favoris') {
-    const res = TOUS.filter(d => {
+    let res = TOUS.filter(d => {
       const p = PAYS[d.pays];
       if (region === 'Favoris' && !favs.has(keyOf(d))) return false;
-      if (!['Tous','Favoris'].includes(region) && p.region !== region) return false;
+      if (!dansRegion(p)) return false;
       return !q || score(d, q) < 3;
     }).sort((a, b) => q ? score(a, q) - score(b, q) : 0);
-    n = t().results(res.length);
-    html = res.map((d, i) => { const p = PAYS[d.pays], x = tx(d); return `
+    /* le nom d'un pays tapé : sa carte en premier, et pas de résultats approximatifs d'ailleurs */
+    const qs = simp(q), paysQ = q && region !== 'Favoris' ? LISTE.filter(p => dansRegion(p) && [simp(nomPays(p)), simp(p.pays)].some(a => a.includes(qs) || (qs.length >= 4 && lev(qs, a, 1) <= 1))) : [];
+    if (paysQ.length) res = res.filter(d => paysQ.includes(PAYS[d.pays]) || score(d, q) < 2);
+    n = (paysQ.length ? paysQ.length + ' ' + t().pays + ' · ' : '') + t().results(res.length);
+    html = paysQ.map(carteP).join('') + res.map((d, i) => { const p = PAYS[d.pays], x = tx(d); return `
       <button class="card dish" style="--c:${REGIONS[p.region].c};--d:${Math.min(i, 12) * 45}ms" data-p="${esc(d.pays)}" data-d="${esc(d.plat)}">
         <div class="head"><div class="flag">${fl(p)}</div><div><b>${esc(x.n)}</b><span class="reg">${esc(nomPays(p))}</span></div>${favs.has(keyOf(d)) ? `<span class="n">${ic('coeur')}</span>` : ''}</div>
         <div class="meta"><span>${ic(TYPES[d.type].e)} ${typT(d.type)}</span><span>${ic('horloge')} ${esc(x.t)}</span></div>
       </button>`; }).join('');
-    if (!res.length) html = `<div class="empty"><img src="globo.svg" alt="">${region === 'Favoris' && !q ? t().nofav : t().none}</div>`;
+    if (!res.length && !paysQ.length) html = `<div class="empty"><img src="globo.svg" alt="">${region === 'Favoris' && !q ? t().nofav : t().none}</div>`;
     if (q) html += web($('q').value.trim());
   } else {
-    const res = LISTE.filter(p => region === 'Tous' || p.region === region).sort((a, b) => nomPays(a).localeCompare(nomPays(b), lang));
+    const res = LISTE.filter(dansRegion).sort((a, b) => nomPays(a).localeCompare(nomPays(b), lang));
     n = `${res.length} ${t().pays} · ${res.reduce((s, p) => s + p.plats.length, 0)} ${t().rec}`;
-    html = res.map((p, i) => `
-      <button class="card" style="--c:${REGIONS[p.region].c};--d:${(i % 12) * 45}ms" data-p="${esc(p.pays)}">
-        <div class="head"><div class="flag">${fl(p)}</div><div><b>${esc(nomPays(p))}</b><span class="reg">${ic(REGIONS[p.region].e)} ${regT(p.region)}</span></div><span class="n">${t().dishes(p.plats.length)}</span></div>
-        <ul>${p.plats.slice(0, 4).map(d => `<li>${ic(TYPES[d.type].e)} ${esc(tx(d).n)}</li>`).join('')}${p.plats.length > 4 ? `<li>+${p.plats.length - 4}</li>` : ''}</ul>
-      </button>`).join('');
+    html = res.map(carteP).join('');
   }
   $('count').textContent = n;
   $('grid').innerHTML = html;
@@ -670,7 +683,7 @@ $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').cl
 $('q').addEventListener('input', render);
 function surprise(btn) {
   btn.classList.remove('roll'); void btn.offsetWidth; btn.classList.add('roll');
-  const pool = TOUS.filter(d => ['Tous','Favoris'].includes(region) || PAYS[d.pays].region === region);
+  const pool = TOUS.filter(d => dansRegion(PAYS[d.pays]));
   const d = pool[Math.floor(Math.random() * pool.length)];
   setTimeout(() => ouvrir(d.pays, d), 350);
 }

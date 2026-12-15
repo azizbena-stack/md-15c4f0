@@ -3,135 +3,425 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1a12">
 <title>Saveurs du Monde</title>
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#fbf6ef;--card:#fff;--ink:#2b2118;--mute:#8a7a6a;--acc:#d2542b;--acc2:#f3e2d0;--line:#eadfd2}
+:root{
+  --bg:#f8f2ea;--ink:#2a1a12;--mute:#8b7767;--card:#fffdf9;--line:#ecdfd0;
+  --saffron:#f2a93b;--paprika:#d2542b;--wine:#7a1f2b;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic","PingFang SC","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:18px 16px 10px;border-bottom:1px solid var(--line)}
-h1{margin:0 0 2px;font-family:Georgia,serif;font-size:28px}
-.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
-.row{display:flex;gap:8px}
-input[type=search]{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
-button{font:inherit;cursor:pointer}
-.btn{border:0;border-radius:12px;padding:0 14px;background:var(--acc);color:#fff;font-weight:600}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;color:var(--ink)}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-main{padding:14px 16px 40px;max-width:1100px;margin:auto}
-.count{color:var(--mute);font-size:13px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;gap:12px;align-items:center;transition:transform .15s}
-.card:hover{transform:translateY(-2px)}
-.flag{font-size:38px;line-height:1}
-.card b{display:block;font-size:16px}
-.card span{font-size:13px;color:var(--mute)}
-.fav{color:var(--acc)}
-.empty{text-align:center;color:var(--mute);padding:40px}
-dialog{border:0;padding:0;border-radius:20px;width:min(640px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(30,20,10,.5)}
-.hero{background:linear-gradient(135deg,#f6c58f,#d2542b);color:#fff;padding:24px 20px 18px;position:relative}
-.hero .flag{font-size:54px}
-.hero h2{margin:8px 0 4px;font-family:Georgia,serif;font-size:26px}
-.hero p{margin:0;opacity:.95}
-.meta{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.meta span{background:rgba(255,255,255,.25);border-radius:999px;padding:4px 10px;font-size:13px}
-.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:20px}
-.star{position:absolute;top:12px;right:56px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:18px}
-.body{padding:18px 20px 24px}
-h3{font-family:Georgia,serif;margin:6px 0 10px}
-.ing label{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;padding:28px 20px 70px;
+  background:linear-gradient(120deg,#2a1a12,#7a1f2b,#d2542b,#f2a93b,#7a1f2b,#2a1a12);background-size:400% 400%;animation:flow 18s ease infinite}
+@keyframes flow{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.18),transparent 40%),radial-gradient(circle at 80% 70%,rgba(0,0,0,.25),transparent 50%);pointer-events:none}
+.floaty{position:absolute;font-size:30px;opacity:.55;animation:float 9s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-22px) rotate(10deg)}}
+.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;max-width:1150px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px;backdrop-filter:blur(6px)}
+.langs{display:flex;gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;backdrop-filter:blur(8px)}
+.langs button{border:0;background:none;color:#fff;padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:.75;transition:all .25s var(--ease)}
+.langs button.on{background:#fff;color:var(--wine);opacity:1}
+.hero-in{position:relative;z-index:2;max-width:1150px;margin:34px auto 0}
+.hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(38px,7vw,72px);line-height:1.02;margin:0;letter-spacing:-.5px;animation:rise .9s var(--ease) both}
+.hero h1 em{font-style:italic;color:#ffd79a}
+.hero p.lead{max-width:560px;font-size:clamp(15px,2vw,18px);opacity:.92;margin:14px 0 22px;animation:rise .9s .12s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.stats{display:flex;gap:26px;flex-wrap:wrap;animation:rise .9s .24s var(--ease) both}
+.stat b{display:block;font-family:var(--serif);font-size:34px;line-height:1}
+.stat span{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;opacity:.8}
+
+/* ---------- Dish of the day ---------- */
+.daily{position:relative;z-index:3;max-width:1150px;margin:-46px auto 0;padding:0 16px}
+.daily button{width:100%;text-align:start;border:0;border-radius:22px;padding:18px 20px;background:var(--card);box-shadow:0 18px 40px -18px rgba(74,30,10,.45);display:flex;gap:16px;align-items:center;transition:transform .35s var(--ease),box-shadow .35s;animation:rise .9s .35s var(--ease) both}
+.daily button:hover{transform:translateY(-4px);box-shadow:0 26px 50px -18px rgba(74,30,10,.55)}
+.daily .big{font-size:44px;animation:wave 3s ease-in-out infinite}
+.daily small{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--paprika);margin-bottom:2px}
+.daily b{display:block;font-family:var(--serif);font-size:22px}
+.daily span.sub{color:var(--mute);font-size:14px}
+.daily .go{margin-inline-start:auto;width:42px;height:42px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px}
+[dir=rtl] .daily .go{transform:scaleX(-1)}
+
+/* ---------- Toolbar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:rgba(248,242,234,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s;margin-top:18px}
+.bar.stuck{border-color:var(--line);box-shadow:0 8px 24px -18px rgba(0,0,0,.35)}
+.bar-in{max-width:1150px;margin:auto;padding:12px 16px 4px}
+.search{display:flex;gap:8px}
+.search label{flex:1;position:relative}
+.search label::before{content:"🔍";position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.6}
+.search input{width:100%;padding:14px 14px 14px 42px;border:1px solid var(--line);border-radius:16px;font:inherit;font-size:16px;background:#fff;transition:border-color .2s,box-shadow .2s}
+[dir=rtl] .search input{padding:14px 42px 14px 14px}
+.search input:focus{outline:0;border-color:var(--paprika);box-shadow:0 0 0 4px rgba(210,84,43,.14)}
+.dice{border:0;border-radius:16px;width:54px;background:linear-gradient(135deg,var(--paprika),var(--wine));color:#fff;font-size:22px;transition:transform .4s var(--ease)}
+.dice:hover{transform:rotate(-18deg) scale(1.06)}
+.dice.roll{animation:roll .6s var(--ease)}
+@keyframes roll{to{transform:rotate(720deg)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:14px;font-weight:500;transition:all .25s var(--ease)}
+.chip:hover{border-color:var(--c,var(--ink));transform:translateY(-1px)}
+.chip.on{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff;box-shadow:0 8px 18px -10px var(--c,#000)}
+
+/* ---------- Grid ---------- */
+main{max-width:1150px;margin:auto;padding:10px 16px 60px}
+.count{color:var(--mute);font-size:13px;margin:6px 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{position:relative;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;overflow:hidden;
+  opacity:0;transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.card.in{opacity:1;animation:rise .6s var(--ease) var(--d,0ms) backwards}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--c),transparent)}
+.card:hover{transform:translateY(-6px);box-shadow:0 22px 40px -22px rgba(60,25,10,.5);border-color:transparent}
+.card .head{display:flex;gap:12px;align-items:center}
+.card .flag{width:56px;height:56px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:34px;background:color-mix(in srgb,var(--c) 14%,#fff);transition:transform .5s var(--ease)}
+.card:hover .flag{transform:rotate(-8deg) scale(1.1)}
+.card b{display:block;font-size:17px;font-weight:700}
+.card .reg{font-size:12.5px;color:var(--mute)}
+.card .n{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.card ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.card li{font-size:12.5px;background:#f6eee4;border-radius:8px;padding:4px 8px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dish .flag{font-size:28px}
+.dish .meta{display:flex;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 10px;font-size:15px}
+.empty div{font-size:46px;margin-bottom:8px;animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+
+/* ---------- Sheet ---------- */
+dialog{border:0;padding:0;width:min(760px,100vw);max-width:100vw;max-height:92vh;border-radius:26px;background:var(--bg);color:var(--ink);overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+dialog[open]{animation:pop .45s var(--ease)}
+dialog::backdrop{background:rgba(30,15,8,.55);backdrop-filter:blur(6px);animation:fade .4s}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@media (max-width:640px){dialog{margin:auto 0 0;border-radius:26px 26px 0 0;max-height:94vh}dialog[open]{animation:up .5s var(--ease)}@keyframes up{from{transform:translateY(100%)}to{transform:none}}}
+.scroll{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+.shead{position:relative;color:#fff;padding:26px 22px 22px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));overflow:hidden}
+.shead::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.1);inset-inline-end:-80px;top:-120px}
+.shead .bigflag{font-size:58px;display:inline-block;animation:wave 3s ease-in-out infinite}
+.shead h2{font-family:var(--serif);font-size:clamp(26px,5vw,36px);margin:6px 0 2px;line-height:1.1}
+.shead p{margin:0;opacity:.9}
+.round{position:absolute;top:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:20px;display:grid;place-items:center;z-index:2;transition:background .2s,transform .3s var(--ease)}
+.round:hover{background:rgba(0,0,0,.45);transform:scale(1.08)}
+.x{inset-inline-end:14px}
+.heart{inset-inline-end:62px}
+.heart.pop{animation:hpop .5s var(--ease)}
+@keyframes hpop{40%{transform:scale(1.45)}}
+.back{inset-inline-start:14px}
+[dir=rtl] .back{transform:scaleX(-1)}
+.sbody{padding:18px 20px 28px}
+.types{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.types .chip{font-size:13px;padding:6px 12px}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ditem{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;text-align:start;animation:rise .5s var(--ease) both;transition:transform .3s var(--ease),box-shadow .3s}
+.ditem:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px rgba(60,25,10,.5)}
+.ditem .t{font-size:22px}
+.ditem b{display:block;margin:6px 0 2px;font-size:15.5px}
+.ditem span{font-size:12.5px;color:var(--mute)}
+.recipe{animation:slide .45s var(--ease)}
+@keyframes slide{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+[dir=rtl] .recipe{animation-name:slider}
+@keyframes slider{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pills span{background:rgba(255,255,255,.2);border-radius:999px;padding:5px 11px;font-size:13px;backdrop-filter:blur(4px)}
+h3{font-family:var(--serif);font-size:22px;margin:8px 0 12px;display:flex;align-items:center;gap:10px}
+h3 small{font-family:var(--sans);font-size:12px;color:var(--mute);font-weight:500}
+.ing{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 18px}
+.ing label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.ing input{accent-color:var(--paprika);width:18px;height:18px;margin-top:1px;flex:none}
 .ing input:checked+span{text-decoration:line-through;color:var(--mute)}
-ol{padding-left:0;list-style:none;counter-reset:s}
-ol li{counter-increment:s;display:flex;gap:12px;margin-bottom:12px;line-height:1.45}
-ol li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc2);color:var(--acc);font-weight:700;display:grid;place-items:center}
-.note{font-size:12px;color:var(--mute);margin-top:18px}
+.progress{height:6px;background:#eadccc;border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--saffron),var(--paprika));transition:width .5s var(--ease)}
+ol{list-style:none;padding:0;margin:0;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:14px;padding:12px;margin-bottom:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.5;cursor:pointer;transition:all .3s var(--ease);animation:rise .5s var(--ease) both}
+ol li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--paprika));color:#fff;font-weight:700;display:grid;place-items:center;transition:all .3s}
+ol li.done{opacity:.55}
+ol li.done::before{content:"✓";background:#3a9d5d}
+.note{font-size:12.5px;color:var(--mute);margin-top:18px;padding:10px 12px;border-radius:12px;background:#f3e9dd}
+.recipe h2,.recipe .shead p,.ing span,ol li,.ditem b,.card b,.card li,.daily b{unicode-bidi:plaintext}
+footer{text-align:center;color:var(--mute);font-size:12.5px;padding:10px 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>🍲 Saveurs du Monde</h1>
-  <div class="sub">Un plat traditionnel pour chaque pays du monde</div>
-  <div class="row">
-    <input id="q" type="search" placeholder="Pays, plat ou ingrédient…" aria-label="Rechercher">
-    <button class="btn" id="hasard" title="Un pays au hasard">🎲</button>
+<section class="hero" id="hero">
+  <div class="top">
+    <div class="brand"><span class="logo">🍲</span><span id="brand"></span></div>
+    <div class="langs" id="langs"></div>
+  </div>
+  <div class="hero-in">
+    <h1 id="h1"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="stats">
+      <div class="stat"><b data-n="0" id="sPays">0</b><span id="lPays"></span></div>
+      <div class="stat"><b data-n="0" id="sRec">0</b><span id="lRec"></span></div>
+      <div class="stat"><b>7</b><span id="lReg"></span></div>
+    </div>
+  </div>
+</section>
+<div class="daily"><button id="daily"></button></div>
+<div class="bar" id="bar"><div class="bar-in">
+  <div class="search">
+    <label><input id="q" type="search" autocomplete="off"></label>
+    <button class="dice" id="hasard" aria-label="random">🎲</button>
   </div>
   <div class="chips" id="chips"></div>
-</header>
+</div></div>
 <main>
   <div class="count" id="count"></div>
   <div class="grid" id="grid"></div>
 </main>
-<dialog id="dlg"></dialog>
+<footer id="foot"></footer>
+<dialog id="dlg"><div class="scroll" id="sheet"></div></dialog>
+
 <script src="recettes.js"></script>
+<script src="recettes-plus.js"></script>
 <script>
-const R = RECETTES_BRUTES.trim().split('\n').map(l => {
-  const [pays, flag, region, plat, desc, temps, ing, etapes] = l.split('|');
-  return { pays, flag, region, plat, desc, temps, ing: ing.split(';'), etapes: etapes.split(';') };
-}).sort((a, b) => a.pays.localeCompare(b.pays, 'fr'));
+/* ---------- Textes de l'interface (6 langues) ---------- */
+const T = {
+  fr:{brand:'Saveurs du Monde',h1:'Le tour du monde<br>en <em>recettes</em>',lead:'Des plats traditionnels de chaque pays : entrées, plats, soupes, desserts et street food.',pays:'pays',rec:'recettes',reg:'régions',search:'Pays, plat ou ingrédient…',all:'Tout',favs:'Favoris',day:'Plat du jour',dishes:n=>n+(n>1?' plats':' plat'),results:n=>n+' résultat'+(n>1?'s':''),ing:'Ingrédients',steps:'Préparation',tap:'touchez une étape quand elle est faite',none:'Aucune recette trouvée',nofav:'Aucun favori pour l’instant : touchez ♡ sur une recette.',note:'Recette de référence : chaque région et chaque famille a sa version.',frnote:'',foot:'Saveurs du Monde · recettes de référence, à adapter à votre goût'},
+  en:{brand:'World Flavours',h1:'Around the world<br>in <em>recipes</em>',lead:'Traditional dishes from every country: starters, mains, soups, desserts and street food.',pays:'countries',rec:'recipes',reg:'regions',search:'Country, dish or ingredient…',all:'All',favs:'Favourites',day:'Dish of the day',dishes:n=>n+(n>1?' dishes':' dish'),results:n=>n+' result'+(n>1?'s':''),ing:'Ingredients',steps:'Method',tap:'tap a step when it’s done',none:'No recipe found',nofav:'No favourites yet: tap ♡ on a recipe.',note:'Reference recipe: every region and family has its own version.',frnote:'Recipe text is in French for now.',foot:'World Flavours · reference recipes, adapt them to your taste'},
+  de:{brand:'Aromen der Welt',h1:'Eine Weltreise<br>in <em>Rezepten</em>',lead:'Traditionelle Gerichte aus jedem Land: Vorspeisen, Hauptgerichte, Suppen, Desserts und Streetfood.',pays:'Länder',rec:'Rezepte',reg:'Regionen',search:'Land, Gericht oder Zutat…',all:'Alle',favs:'Favoriten',day:'Gericht des Tages',dishes:n=>n+(n>1?' Gerichte':' Gericht'),results:n=>n+' Ergebnis'+(n>1?'se':''),ing:'Zutaten',steps:'Zubereitung',tap:'Schritt antippen, wenn erledigt',none:'Kein Rezept gefunden',nofav:'Noch keine Favoriten: tippe ♡ bei einem Rezept.',note:'Referenzrezept: jede Region und Familie hat ihre eigene Version.',frnote:'Der Rezepttext ist vorerst auf Französisch.',foot:'Aromen der Welt · Referenzrezepte, nach Geschmack anpassen'},
+  es:{brand:'Sabores del Mundo',h1:'La vuelta al mundo<br>en <em>recetas</em>',lead:'Platos tradicionales de cada país: entrantes, principales, sopas, postres y comida callejera.',pays:'países',rec:'recetas',reg:'regiones',search:'País, plato o ingrediente…',all:'Todo',favs:'Favoritos',day:'Plato del día',dishes:n=>n+(n>1?' platos':' plato'),results:n=>n+' resultado'+(n>1?'s':''),ing:'Ingredientes',steps:'Preparación',tap:'toca un paso cuando esté hecho',none:'No se encontró ninguna receta',nofav:'Aún no hay favoritos: toca ♡ en una receta.',note:'Receta de referencia: cada región y cada familia tiene su versión.',frnote:'Por ahora, el texto de la receta está en francés.',foot:'Sabores del Mundo · recetas de referencia, adáptalas a tu gusto'},
+  ar:{brand:'نكهات العالم',h1:'جولة حول العالم<br>في <em>وصفات</em>',lead:'أطباق تقليدية من كل بلد: مقبلات، أطباق رئيسية، شوربات، حلويات وأكلات شارع.',pays:'دولة',rec:'وصفة',reg:'مناطق',search:'بلد، طبق أو مكوّن…',all:'الكل',favs:'المفضلة',day:'طبق اليوم',dishes:n=>n+' أطباق',results:n=>n+' نتيجة',ing:'المكوّنات',steps:'طريقة التحضير',tap:'المس الخطوة عند الانتهاء منها',none:'لم يتم العثور على وصفة',nofav:'لا توجد مفضلات بعد: المس ♡ على وصفة.',note:'وصفة مرجعية: لكل منطقة وكل عائلة نسختها الخاصة.',frnote:'نص الوصفة باللغة الفرنسية حالياً.',foot:'نكهات العالم · وصفات مرجعية، عدّلها حسب ذوقك'},
+  zh:{brand:'世界风味',h1:'用<em>食谱</em><br>环游世界',lead:'来自每个国家的传统菜肴：前菜、主菜、汤、甜点和街头小吃。',pays:'个国家',rec:'道食谱',reg:'个地区',search:'国家、菜名或食材…',all:'全部',favs:'收藏',day:'今日菜肴',dishes:n=>n+' 道菜',results:n=>n+' 个结果',ing:'食材',steps:'做法',tap:'完成一步后点击它',none:'没有找到食谱',nofav:'还没有收藏：在食谱上点 ♡。',note:'参考食谱：每个地区、每个家庭都有自己的做法。',frnote:'食谱正文目前为法语。',foot:'世界风味 · 参考食谱，可按口味调整'}
+};
+const LANGS = [['fr','FR'],['en','EN'],['de','DE'],['es','ES'],['ar','عربي'],['zh','中文']];
+const REGIONS = {
+  'Méditerranée':{c:'#1e88a8',e:'🫒',t:{fr:'Méditerranée',en:'Mediterranean',de:'Mittelmeer',es:'Mediterráneo',ar:'البحر المتوسط',zh:'地中海'}},
+  'Europe':{c:'#5b5fc7',e:'🏰',t:{fr:'Europe',en:'Europe',de:'Europa',es:'Europa',ar:'أوروبا',zh:'欧洲'}},
+  'Moyen-Orient':{c:'#c0841a',e:'🕌',t:{fr:'Moyen-Orient',en:'Middle East',de:'Naher Osten',es:'Oriente Medio',ar:'الشرق الأوسط',zh:'中东'}},
+  'Afrique':{c:'#d2542b',e:'🌍',t:{fr:'Afrique',en:'Africa',de:'Afrika',es:'África',ar:'أفريقيا',zh:'非洲'}},
+  'Asie':{c:'#c62d4f',e:'🏯',t:{fr:'Asie',en:'Asia',de:'Asien',es:'Asia',ar:'آسيا',zh:'亚洲'}},
+  'Amériques':{c:'#2e9d62',e:'🌎',t:{fr:'Amériques',en:'Americas',de:'Amerika',es:'Américas',ar:'الأمريكتان',zh:'美洲'}},
+  'Océanie':{c:'#138d90',e:'🏝️',t:{fr:'Océanie',en:'Oceania',de:'Ozeanien',es:'Oceanía',ar:'أوقيانوسيا',zh:'大洋洲'}}
+};
+const TYPES = {
+  'Plat':{e:'🍲',t:{fr:'Plat',en:'Main',de:'Hauptgericht',es:'Principal',ar:'طبق رئيسي',zh:'主菜'}},
+  'Entrée':{e:'🥗',t:{fr:'Entrée',en:'Starter',de:'Vorspeise',es:'Entrante',ar:'مقبلات',zh:'前菜'}},
+  'Soupe':{e:'🥣',t:{fr:'Soupe',en:'Soup',de:'Suppe',es:'Sopa',ar:'شوربة',zh:'汤'}},
+  'Street food':{e:'🌯',t:{fr:'Street food',en:'Street food',de:'Streetfood',es:'Callejera',ar:'أكل الشارع',zh:'街头小吃'}},
+  'Accompagnement':{e:'🍚',t:{fr:'Accompagnement',en:'Side',de:'Beilage',es:'Guarnición',ar:'طبق جانبي',zh:'配菜'}},
+  'Petit-déj':{e:'🍳',t:{fr:'Petit-déj',en:'Breakfast',de:'Frühstück',es:'Desayuno',ar:'فطور',zh:'早餐'}},
+  'Dessert':{e:'🍰',t:{fr:'Dessert',en:'Dessert',de:'Dessert',es:'Postre',ar:'حلويات',zh:'甜点'}}
+};
+const TIME_WORDS = {
+  en:{jours:'days',jour:'day',marinade:'marinating',trempage:'soaking',repos:'resting',froid:'chilling',fermentation:'fermenting','Plusieurs':'Several'},
+  de:{jours:'Tage',jour:'Tag',marinade:'Marinieren',trempage:'Einweichen',repos:'Ruhen',froid:'Kühlen',fermentation:'Gären','Plusieurs':'Mehrere'},
+  es:{jours:'días',jour:'día',marinade:'marinado',trempage:'remojo',repos:'reposo',froid:'frío',fermentation:'fermentación','Plusieurs':'Varios'},
+  ar:{jours:'أيام',jour:'يوم',marinade:'تتبيل',trempage:'نقع',repos:'راحة',froid:'تبريد',fermentation:'تخمير','Plusieurs':'عدة',min:'د',h:'س'},
+  zh:{jours:'天',jour:'天',marinade:'腌制',trempage:'浸泡',repos:'静置',froid:'冷藏',fermentation:'发酵','Plusieurs':'数',min:'分钟',h:'小时'}
+};
 
-const favs = new Set(JSON.parse(localStorage.getItem('favs') || '[]'));
-const saveFavs = () => localStorage.setItem('favs', JSON.stringify([...favs]));
-const regions = ['Tous', '❤️ Favoris', 'Méditerranée', 'Europe', 'Moyen-Orient', 'Afrique', 'Asie', 'Amériques', 'Océanie'];
-let region = 'Tous';
+/* ---------- Données ---------- */
+const SOUPE = /soupe|soup|bortsch|gulyás|phở|ramen|mohinga|ajiaco|encebollado|kjötsúpa|romazava|pepesoup/i;
+const PAYS = {};
+for (const l of RECETTES_BRUTES.trim().split('\n')) {
+  const [pays, flag, region, plat, desc, temps, ing, et] = l.split('|');
+  const iso = [...flag].map(c => String.fromCharCode(c.codePointAt(0) - 0x1F1E6 + 65)).join('');
+  PAYS[pays] = { pays, flag, region, iso, plats: [] };
+  PAYS[pays].plats.push({ pays, type: SOUPE.test(plat) ? 'Soupe' : 'Plat', plat, desc, temps, ing: ing.split(';'), et: et.split(';') });
+}
+for (const l of RECETTES_PLUS.trim().split('\n')) {
+  const [pays, type, plat, desc, temps, ing, et] = l.split('|');
+  if (PAYS[pays]) PAYS[pays].plats.push({ pays, type, plat, desc, temps, ing: ing.split(';'), et: et.split(';') });
+}
+const LISTE = Object.values(PAYS);
+const TOUS = LISTE.flatMap(p => p.plats);
+
+/* ---------- État ---------- */
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let lang = localStorage.getItem('lang') || (LANGS.some(([k]) => k === navigator.language.slice(0,2)) ? navigator.language.slice(0,2) : 'fr');
+let region = 'Tous';
+const favs = new Set(JSON.parse(localStorage.getItem('favs2') || '[]'));
+const keyOf = d => d.pays + '|' + d.plat;
+const t = () => T[lang];
+let noms = null;
+function nomPays(p) {
+  if (lang === 'fr') return p.pays;
+  try { const n = noms.of(p.iso); return n && n !== p.iso ? n : p.pays; } catch { return p.pays; }
+}
+const regT = r => REGIONS[r].t[lang];
+const typT = ty => (TYPES[ty] || TYPES.Plat).t[lang];
+function temps(s) {
+  const w = TIME_WORDS[lang]; if (!w) return s;
+  return s.replace(/[A-Za-zÀ-ÿ]+/g, m => w[m] ?? m);
+}
 
+/* ---------- Langue ---------- */
+function setLang(l) {
+  lang = l; localStorage.setItem('lang', l);
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  noms = new Intl.DisplayNames([l], { type: 'region' });
+  document.title = t().brand;
+  $('langs').innerHTML = LANGS.map(([k, lab]) => `<button class="${k===lang?'on':''}" data-l="${k}">${lab}</button>`).join('');
+  $('langs').querySelectorAll('button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+  $('brand').textContent = t().brand;
+  $('h1').innerHTML = t().h1;
+  $('lead').textContent = t().lead;
+  $('lPays').textContent = t().pays; $('lRec').textContent = t().rec; $('lReg').textContent = t().reg;
+  $('q').placeholder = t().search;
+  $('foot').textContent = t().foot;
+  daily(); chips(); render();
+  if ($('dlg').open) $('dlg').close();
+}
+
+/* ---------- Compteurs animés ---------- */
+function compter(el, n) {
+  const t0 = performance.now(), d = 1400;
+  const step = now => { const k = Math.min(1, (now - t0) / d); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ---------- Plat du jour ---------- */
+function daily() {
+  const j = Math.floor(Date.now() / 864e5);
+  const d = TOUS[(j * 7919) % TOUS.length], p = PAYS[d.pays];
+  $('daily').style.setProperty('--c', REGIONS[p.region].c);
+  $('daily').innerHTML = `<span class="big">${p.flag}</span><span><small>✨ ${t().day}</small><b>${esc(d.plat)}</b><span class="sub">${esc(nomPays(p))} · ${TYPES[d.type].e} ${typT(d.type)} · ⏱ ${esc(temps(d.temps))}</span></span><span class="go">→</span>`;
+  $('daily').onclick = () => ouvrir(d.pays, d);
+}
+
+/* ---------- Filtres ---------- */
 function chips() {
-  $('chips').innerHTML = regions.map(r => `<button class="chip ${r === region ? 'on' : ''}">${r}</button>`).join('');
-  [...$('chips').children].forEach((b, i) => b.onclick = () => { region = regions[i]; chips(); render(); });
+  const all = [['Tous', '🌐 ' + t().all, '#2a1a12'], ['Favoris', '❤️ ' + t().favs, '#b8325a'], ...Object.entries(REGIONS).map(([k, v]) => [k, v.e + ' ' + v.t[lang], v.c])];
+  $('chips').innerHTML = all.map(([k, lab, c]) => `<button class="chip ${k===region?'on':''}" style="--c:${c}" data-r="${esc(k)}">${lab}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { region = b.dataset.r; chips(); render(); });
 }
 
-function liste() {
-  const q = norm($('q').value.trim());
-  return R.filter(r =>
-    (region === 'Tous' || (region === '❤️ Favoris' ? favs.has(r.pays) : r.region === region)) &&
-    (!q || norm([r.pays, r.plat, r.desc, ...r.ing].join(' ')).includes(q)));
-}
+/* ---------- Apparition au défilement ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px' });
 
 function render() {
-  const l = liste();
-  $('count').textContent = `${l.length} pays`;
-  $('grid').innerHTML = l.length ? l.map(r => `
-    <button class="card" data-p="${esc(r.pays)}">
-      <div class="flag">${r.flag}</div>
-      <div><b>${esc(r.plat)} ${favs.has(r.pays) ? '<span class="fav">♥</span>' : ''}</b><span>${esc(r.pays)} · ${r.region}</span></div>
-    </button>`).join('') : '<div class="empty">Aucune recette trouvée.</div>';
-  $('grid').querySelectorAll('.card').forEach(c => c.onclick = () => ouvrir(c.dataset.p));
+  const q = norm($('q').value.trim());
+  let html, n;
+  if (q || region === 'Favoris') {
+    const res = TOUS.filter(d => {
+      const p = PAYS[d.pays];
+      if (region === 'Favoris' && !favs.has(keyOf(d))) return false;
+      if (!['Tous','Favoris'].includes(region) && p.region !== region) return false;
+      return !q || norm([d.pays, nomPays(p), d.plat, d.desc, ...d.ing].join(' ')).includes(q);
+    });
+    n = t().results(res.length);
+    html = res.map((d, i) => { const p = PAYS[d.pays]; return `
+      <button class="card dish" style="--c:${REGIONS[p.region].c};--d:${Math.min(i, 12) * 40}ms" data-p="${esc(d.pays)}" data-d="${esc(d.plat)}">
+        <div class="head"><div class="flag">${p.flag}</div><div><b>${esc(d.plat)}</b><span class="reg">${esc(nomPays(p))}</span></div>${favs.has(keyOf(d)) ? '<span class="n">♥</span>' : ''}</div>
+        <div class="meta"><span>${TYPES[d.type].e} ${typT(d.type)}</span><span>⏱ ${esc(temps(d.temps))}</span></div>
+      </button>`; }).join('');
+    if (!res.length) html = `<div class="empty"><div>${region === 'Favoris' ? '💛' : '🍽️'}</div>${region === 'Favoris' && !q ? t().nofav : t().none}</div>`;
+  } else {
+    const res = LISTE.filter(p => region === 'Tous' || p.region === region).sort((a, b) => nomPays(a).localeCompare(nomPays(b), lang));
+    n = `${res.length} ${t().pays} · ${res.reduce((s, p) => s + p.plats.length, 0)} ${t().rec}`;
+    html = res.map((p, i) => `
+      <button class="card" style="--c:${REGIONS[p.region].c};--d:${(i % 12) * 40}ms" data-p="${esc(p.pays)}">
+        <div class="head"><div class="flag">${p.flag}</div><div><b>${esc(nomPays(p))}</b><span class="reg">${REGIONS[p.region].e} ${regT(p.region)}</span></div><span class="n">${t().dishes(p.plats.length)}</span></div>
+        <ul>${p.plats.slice(0, 4).map(d => `<li>${TYPES[d.type].e} ${esc(d.plat)}</li>`).join('')}${p.plats.length > 4 ? `<li>+${p.plats.length - 4}</li>` : ''}</ul>
+      </button>`).join('');
+  }
+  $('count').textContent = n;
+  $('grid').innerHTML = html;
+  $('grid').querySelectorAll('.card').forEach(c => {
+    io.observe(c);
+    c.onclick = () => ouvrir(c.dataset.p, c.dataset.d && PAYS[c.dataset.p].plats.find(d => d.plat === c.dataset.d));
+  });
 }
 
-function ouvrir(pays) {
-  const r = R.find(x => x.pays === pays);
-  $('dlg').innerHTML = `
-    <div class="hero">
-      <button class="star" id="star" aria-label="Favori">${favs.has(pays) ? '♥' : '♡'}</button>
-      <button class="x" onclick="dlg.close()" aria-label="Fermer">×</button>
-      <div class="flag">${r.flag}</div>
-      <h2>${esc(r.plat)}</h2>
-      <p>${esc(r.desc)}</p>
-      <div class="meta"><span>📍 ${esc(r.pays)}</span><span>⏱ ${esc(r.temps)}</span><span>🧺 ${r.ing.length} ingrédients</span></div>
+/* ---------- Fiche pays / recette ---------- */
+function ouvrir(pays, plat) {
+  const p = PAYS[pays];
+  $('dlg').style.setProperty('--c', REGIONS[p.region].c);
+  plat ? recette(p, plat, false) : listePlats(p, 'Tous');
+  if (!$('dlg').open) $('dlg').showModal();
+}
+function listePlats(p, filtre) {
+  const types = [...new Set(p.plats.map(d => d.type))];
+  const vis = p.plats.filter(d => filtre === 'Tous' || d.type === filtre);
+  $('sheet').innerHTML = `
+    <div class="shead">
+      <button class="round x" aria-label="×">×</button>
+      <span class="bigflag">${p.flag}</span>
+      <h2>${esc(nomPays(p))}</h2>
+      <p>${REGIONS[p.region].e} ${regT(p.region)} · ${t().dishes(p.plats.length)}</p>
     </div>
-    <div class="body">
-      <h3>Ingrédients</h3>
-      <div class="ing">${r.ing.map(i => `<label><input type="checkbox"><span>${esc(i)}</span></label>`).join('')}</div>
-      <h3 style="margin-top:22px">Préparation</h3>
-      <ol>${r.etapes.map(e => `<li>${esc(e)}</li>`).join('')}</ol>
-      <div class="note">Recette familiale de référence : chaque région et chaque famille a sa version.</div>
+    <div class="sbody">
+      ${types.length > 1 ? `<div class="types">${['Tous', ...types].map(ty => `<button class="chip ${ty===filtre?'on':''}" style="--c:${REGIONS[p.region].c}" data-t="${esc(ty)}">${ty==='Tous' ? t().all : TYPES[ty].e + ' ' + typT(ty)}</button>`).join('')}</div>` : ''}
+      <div class="dlist">${vis.map((d, i) => `
+        <button class="ditem" style="animation-delay:${i * 50}ms" data-i="${p.plats.indexOf(d)}">
+          <div class="t">${TYPES[d.type].e}${favs.has(keyOf(d)) ? ' <span style="color:#b8325a">♥</span>' : ''}</div>
+          <b>${esc(d.plat)}</b><span>${typT(d.type)} · ⏱ ${esc(temps(d.temps))}</span>
+        </button>`).join('')}</div>
     </div>`;
-  $('star').onclick = () => {
-    favs.has(pays) ? favs.delete(pays) : favs.add(pays);
-    saveFavs(); $('star').textContent = favs.has(pays) ? '♥' : '♡'; render();
+  $('sheet').scrollTop = 0;
+  $('sheet').querySelector('.x').onclick = () => $('dlg').close();
+  $('sheet').querySelectorAll('.types .chip').forEach(b => b.onclick = () => listePlats(p, b.dataset.t));
+  $('sheet').querySelectorAll('.ditem').forEach(b => b.onclick = () => recette(p, p.plats[b.dataset.i], true));
+}
+function recette(p, d, retour) {
+  const fav = () => favs.has(keyOf(d));
+  $('sheet').innerHTML = `
+    <div class="recipe">
+    <div class="shead">
+      ${p.plats.length > 1 ? `<button class="round back" aria-label="←">←</button>` : ''}
+      <button class="round heart" aria-label="♥">${fav() ? '♥' : '♡'}</button>
+      <button class="round x" aria-label="×">×</button>
+      <span class="bigflag" style="margin-top:${p.plats.length > 1 ? 30 : 0}px">${p.flag}</span>
+      <h2>${esc(d.plat)}</h2>
+      <p>${esc(d.desc)}</p>
+      <div class="pills"><span>📍 ${esc(nomPays(p))}</span><span>${TYPES[d.type].e} ${typT(d.type)}</span><span>⏱ ${esc(temps(d.temps))}</span><span>🧺 ${d.ing.length}</span></div>
+    </div>
+    <div class="sbody">
+      <h3>${t().ing}</h3>
+      <div class="ing">${d.ing.map(i => `<label><input type="checkbox"><span>${esc(i)}</span></label>`).join('')}</div>
+      <h3 style="margin-top:24px">${t().steps} <small>${t().tap}</small></h3>
+      <div class="progress"><i id="prog"></i></div>
+      <ol>${d.et.map((e, i) => `<li style="animation-delay:${i * 60}ms">${esc(e)}</li>`).join('')}</ol>
+      <div class="note">${t().note}${t().frnote ? '<br>🇫🇷 ' + t().frnote : ''}</div>
+    </div></div>`;
+  $('sheet').scrollTop = 0;
+  const s = $('sheet');
+  s.querySelector('.x').onclick = () => $('dlg').close();
+  const back = s.querySelector('.back'); if (back) back.onclick = () => listePlats(p, 'Tous');
+  const h = s.querySelector('.heart');
+  h.onclick = () => {
+    fav() ? favs.delete(keyOf(d)) : favs.add(keyOf(d));
+    localStorage.setItem('favs2', JSON.stringify([...favs]));
+    h.textContent = fav() ? '♥' : '♡'; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+    render();
   };
-  $('dlg').showModal();
-  $('dlg').scrollTop = 0;
+  const lis = [...s.querySelectorAll('ol li')];
+  lis.forEach(li => li.onclick = () => { li.classList.toggle('done'); $('prog').style.width = (100 * lis.filter(x => x.classList.contains('done')).length / lis.length) + '%'; });
 }
 
-$('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
-$('q').oninput = render;
-$('hasard').onclick = () => { const l = liste(); if (l.length) ouvrir(l[Math.floor(Math.random() * l.length)].pays); };
-chips(); render();
+/* ---------- Divers ---------- */
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+$('q').addEventListener('input', render);
+$('hasard').onclick = () => {
+  $('hasard').classList.remove('roll'); void $('hasard').offsetWidth; $('hasard').classList.add('roll');
+  const pool = TOUS.filter(d => ['Tous','Favoris'].includes(region) || PAYS[d.pays].region === region);
+  const d = pool[Math.floor(Math.random() * pool.length)];
+  setTimeout(() => ouvrir(d.pays, d), 350);
+};
+new IntersectionObserver(([e]) => $('bar').classList.toggle('stuck', !e.isIntersecting), { rootMargin: '-1px 0px 0px' }).observe($('daily'));
+['🍜','🥘','🌮','🍣','🫓','🥟','🍛','🧆','🥐','🍝','🫕','🍢'].forEach((e, i) => {
+  const s = document.createElement('span'); s.className = 'floaty'; s.textContent = e;
+  s.style.cssText = `left:${(i * 83) % 96}%;top:${10 + (i * 37) % 75}%;animation-delay:${-i * 1.3}s;animation-duration:${7 + (i % 5)}s;font-size:${22 + (i % 4) * 8}px`;
+  $('hero').appendChild(s);
+});
+setLang(lang);
+compter($('sPays'), LISTE.length);
+compter($('sRec'), TOUS.length);
 </script>
 </body>
 </html>

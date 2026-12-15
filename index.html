@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saveurs du Monde</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#fbf6ef;--card:#fff;--ink:#2b2118;--mute:#8a7a6a;--acc:#d2542b;--acc2:#f3e2d0;--line:#eadfd2}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:18px 16px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 2px;font-family:Georgia,serif;font-size:28px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+.row{display:flex;gap:8px}
+input[type=search]{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:0 14px;background:var(--acc);color:#fff;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:14px 16px 40px;max-width:1100px;margin:auto}
+.count{color:var(--mute);font-size:13px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;gap:12px;align-items:center;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.flag{font-size:38px;line-height:1}
+.card b{display:block;font-size:16px}
+.card span{font-size:13px;color:var(--mute)}
+.fav{color:var(--acc)}
+.empty{text-align:center;color:var(--mute);padding:40px}
+dialog{border:0;padding:0;border-radius:20px;width:min(640px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(30,20,10,.5)}
+.hero{background:linear-gradient(135deg,#f6c58f,#d2542b);color:#fff;padding:24px 20px 18px;position:relative}
+.hero .flag{font-size:54px}
+.hero h2{margin:8px 0 4px;font-family:Georgia,serif;font-size:26px}
+.hero p{margin:0;opacity:.95}
+.meta{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.meta span{background:rgba(255,255,255,.25);border-radius:999px;padding:4px 10px;font-size:13px}
+.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:20px}
+.star{position:absolute;top:12px;right:56px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:18px}
+.body{padding:18px 20px 24px}
+h3{font-family:Georgia,serif;margin:6px 0 10px}
+.ing label{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ing input:checked+span{text-decoration:line-through;color:var(--mute)}
+ol{padding-left:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:12px;margin-bottom:12px;line-height:1.45}
+ol li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc2);color:var(--acc);font-weight:700;display:grid;place-items:center}
+.note{font-size:12px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍲 Saveurs du Monde</h1>
+  <div class="sub">Un plat traditionnel pour chaque pays du monde</div>
+  <div class="row">
+    <input id="q" type="search" placeholder="Pays, plat ou ingrédient…" aria-label="Rechercher">
+    <button class="btn" id="hasard" title="Un pays au hasard">🎲</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<dialog id="dlg"></dialog>
+<script src="recettes.js"></script>
+<script>
+const R = RECETTES_BRUTES.trim().split('\n').map(l => {
+  const [pays, flag, region, plat, desc, temps, ing, etapes] = l.split('|');
+  return { pays, flag, region, plat, desc, temps, ing: ing.split(';'), etapes: etapes.split(';') };
+}).sort((a, b) => a.pays.localeCompare(b.pays, 'fr'));
+
+const favs = new Set(JSON.parse(localStorage.getItem('favs') || '[]'));
+const saveFavs = () => localStorage.setItem('favs', JSON.stringify([...favs]));
+const regions = ['Tous', '❤️ Favoris', 'Méditerranée', 'Europe', 'Moyen-Orient', 'Afrique', 'Asie', 'Amériques', 'Océanie'];
+let region = 'Tous';
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function chips() {
+  $('chips').innerHTML = regions.map(r => `<button class="chip ${r === region ? 'on' : ''}">${r}</button>`).join('');
+  [...$('chips').children].forEach((b, i) => b.onclick = () => { region = regions[i]; chips(); render(); });
+}
+
+function liste() {
+  const q = norm($('q').value.trim());
+  return R.filter(r =>
+    (region === 'Tous' || (region === '❤️ Favoris' ? favs.has(r.pays) : r.region === region)) &&
+    (!q || norm([r.pays, r.plat, r.desc, ...r.ing].join(' ')).includes(q)));
+}
+
+function render() {
+  const l = liste();
+  $('count').textContent = `${l.length} pays`;
+  $('grid').innerHTML = l.length ? l.map(r => `
+    <button class="card" data-p="${esc(r.pays)}">
+      <div class="flag">${r.flag}</div>
+      <div><b>${esc(r.plat)} ${favs.has(r.pays) ? '<span class="fav">♥</span>' : ''}</b><span>${esc(r.pays)} · ${r.region}</span></div>
+    </button>`).join('') : '<div class="empty">Aucune recette trouvée.</div>';
+  $('grid').querySelectorAll('.card').forEach(c => c.onclick = () => ouvrir(c.dataset.p));
+}
+
+function ouvrir(pays) {
+  const r = R.find(x => x.pays === pays);
+  $('dlg').innerHTML = `
+    <div class="hero">
+      <button class="star" id="star" aria-label="Favori">${favs.has(pays) ? '♥' : '♡'}</button>
+      <button class="x" onclick="dlg.close()" aria-label="Fermer">×</button>
+      <div class="flag">${r.flag}</div>
+      <h2>${esc(r.plat)}</h2>
+      <p>${esc(r.desc)}</p>
+      <div class="meta"><span>📍 ${esc(r.pays)}</span><span>⏱ ${esc(r.temps)}</span><span>🧺 ${r.ing.length} ingrédients</span></div>
+    </div>
+    <div class="body">
+      <h3>Ingrédients</h3>
+      <div class="ing">${r.ing.map(i => `<label><input type="checkbox"><span>${esc(i)}</span></label>`).join('')}</div>
+      <h3 style="margin-top:22px">Préparation</h3>
+      <ol>${r.etapes.map(e => `<li>${esc(e)}</li>`).join('')}</ol>
+      <div class="note">Recette familiale de référence : chaque région et chaque famille a sa version.</div>
+    </div>`;
+  $('star').onclick = () => {
+    favs.has(pays) ? favs.delete(pays) : favs.add(pays);
+    saveFavs(); $('star').textContent = favs.has(pays) ? '♥' : '♡'; render();
+  };
+  $('dlg').showModal();
+  $('dlg').scrollTop = 0;
+}
+
+$('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
+$('q').oninput = render;
+$('hasard').onclick = () => { const l = liste(); if (l.length) ouvrir(l[Math.floor(Math.random() * l.length)].pays); };
+chips(); render();
+</script>
+</body>
+</html>

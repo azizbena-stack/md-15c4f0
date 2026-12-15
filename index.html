@@ -228,6 +228,54 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
 </style>
 </head>
 <body>
+<script>
+// Entrée de l'appli installée (ou ?licence pour tester) : accepter les CGU puis entrer un code personnel.
+// 1 code = 1 personne = 1 téléphone, codes dans Supabase (table saveurs_codes). Hors ligne : un code déjà validé marche.
+// ponytail: protection côté appli, suffit contre le simple partage, pas contre quelqu'un qui démonte l'appli.
+(() => {
+  if (!(window.Capacitor?.isNativePlatform?.() || /[?&]licence/.test(location.search))) return;
+  const URL_ = 'https://ysrenidrdyiafnfhpfpg.supabase.co/rest/v1/rpc/saveurs_code', KEY = 'sb_publishable_QMAo4k31YfvE2mfGA33Yog_YdG0RLwv';
+  const get = k => localStorage.getItem('lic-' + k), set = (k, v) => localStorage.setItem('lic-' + k, v);
+  if (!get('dev')) set('dev', crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now());
+  const ask = c => fetch(URL_, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_code: c, p_appareil: get('dev') }) }).then(r => r.json());
+  const MSG = { inconnu: 'Code inconnu. Vérifie les lettres.', deja: 'Ce code a déjà été utilisé sur un autre téléphone.', coupe: "Ce code n'est plus actif." };
+  const gate = msg => {
+    const g = document.createElement('div'); g.id = 'licence';
+    g.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#ffe27a;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:32px max(24px,calc(50% - 230px));font-family:var(--sans);font-weight:700;text-align:center;color:#3b2314;overflow:auto';
+    g.innerHTML = '<img src="icone.svg" alt="" style="width:110px;margin:0 auto">'
+      + '<b style="font:400 30px var(--title)">Saveurs du Monde</b>'
+      + '<p style="margin:0;font-size:15px">Version de test. Entre le code personnel reçu d\'Aziz Benayad. Il ne marche que sur un seul téléphone.</p>'
+      + '<label style="display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:15px;background:#fff8e1;border:3px solid #3b2314;border-radius:14px;padding:12px">'
+      + '<input id="lic-cgu" type="checkbox" style="width:22px;height:22px;flex:none;margin:0"' + (get('cgu') ? ' checked' : '') + '>'
+      + '<span>J\'accepte les <a href="cgu.html" style="color:#c2410c">conditions générales d\'utilisation</a> et la <a href="confidentialite.html" style="color:#c2410c">politique de confidentialité</a>.</span></label>'
+      + '<input id="lic-in" autocapitalize="characters" autocomplete="off" placeholder="Ton code" style="font-size:20px;text-align:center;padding:12px;border:3px solid #3b2314;border-radius:14px;letter-spacing:2px;background:#fff">'
+      + '<button id="lic-ok" style="font:400 21px var(--title);padding:13px;border:3px solid #3b2314;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 4px 0 #3b2314">Ouvrir l\'appli</button>'
+      + '<p id="lic-msg" style="margin:0;font-size:14px;color:#b00020;min-height:20px"></p>';
+    document.body.appendChild(g);
+    const out = g.querySelector('#lic-msg'), btn = g.querySelector('#lic-ok'), inp = g.querySelector('#lic-in'), cgu = g.querySelector('#lic-cgu');
+    out.textContent = msg || '';
+    const go = () => {
+      if (!cgu.checked) { out.textContent = 'Coche la case pour accepter les conditions.'; return; }
+      const c = inp.value.trim().toUpperCase(); if (!c) { out.textContent = 'Entre ton code.'; return; }
+      btn.disabled = true; out.textContent = 'Vérification…';
+      ask(c).then(r => {
+        if (r.etat !== 'ok') { out.textContent = MSG[r.etat] || 'Erreur, réessaie.'; return; }
+        set('cgu', new Date().toISOString()); set('code', c); set('nom', r.nom); g.remove();
+      }).catch(() => { out.textContent = 'Pas de connexion internet. Réessaie.'; }).finally(() => { btn.disabled = false; });
+    };
+    btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  };
+  addEventListener('DOMContentLoaded', () => {
+    const code = get('code');
+    if (!code || !get('cgu')) return gate();
+    ask(code).then(r => { // coupure à distance
+      if (r.etat === 'ok') return;
+      localStorage.removeItem('lic-code'); gate(MSG[r.etat]);
+    }).catch(() => {}); // hors ligne : on garde l'accès
+  });
+})();
+</script>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="i-loupe" viewBox="0 0 32 32"><g stroke="#3b2314" stroke-width="2.6" stroke-linecap="round"><path d="M20 20 L27 27" stroke-width="7"/><path d="M20 20 L27 27" stroke="#c98a4b" stroke-width="3"/><circle cx="13" cy="13" r="9" fill="#bfe6ff"/></g><path d="M8 11 a5 5 0 0 1 4 -4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="i-de" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="6" fill="#fff" stroke="#3b2314" stroke-width="2.6"/><g fill="#3b2314"><circle cx="10.5" cy="10.5" r="2.4"/><circle cx="21.5" cy="10.5" r="2.4"/><circle cx="16" cy="16" r="2.4"/><circle cx="10.5" cy="21.5" r="2.4"/><circle cx="21.5" cy="21.5" r="2.4"/></g></symbol>
@@ -292,10 +340,10 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
 <footer id="foot"></footer>
 <dialog id="dlg"><div class="scroll" id="sheet"></div></dialog>
 
-<script src="recettes.js?v=1797368935"></script>
-<script src="recettes-plus.js?v=1797368935"></script>
-<script src="recettes-gen.js?v=1797368935"></script>
-<script src="recettes-variantes.js?v=1797368935"></script>
+<script src="recettes.js?v=1797369572"></script>
+<script src="recettes-plus.js?v=1797369572"></script>
+<script src="recettes-gen.js?v=1797369572"></script>
+<script src="recettes-variantes.js?v=1797369572"></script>
 <script>
 /* ---------- Textes de l'interface (6 langues) ---------- */
 const T = {
@@ -391,7 +439,7 @@ function tx(d) {
 function chargerLangue(l, fin) {
   if (l === 'fr' || TR[l]) return fin();
   const s = document.createElement('script');
-  s.src = 'tr-' + l + '.js?v=1797368935'; s.onload = s.onerror = fin;
+  s.src = 'tr-' + l + '.js?v=1797369572'; s.onload = s.onerror = fin;
   document.head.appendChild(s);
 }
 

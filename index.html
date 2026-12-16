@@ -30,7 +30,7 @@ button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:tra
 .out{-webkit-text-stroke:var(--sw,6px) var(--o);paint-order:stroke fill}
 
 /* ---------- Hero ---------- */
-.hero{position:relative;overflow:hidden;padding:18px 18px 92px;background:linear-gradient(#ffb43a,#ff8a1f)}
+.hero{position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 18px 92px;background:linear-gradient(#ffb43a,#ff8a1f)}
 .rays{position:absolute;left:50%;top:58%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;border-radius:50%;
   background:repeating-conic-gradient(rgba(255,255,255,.16) 0 10deg,transparent 10deg 20deg);pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -87,7 +87,8 @@ body.ouvert #grid,body.ouvert .hero{content-visibility:hidden}
 [dir=rtl] .go{transform:scaleX(-1)}
 
 /* ---------- Barre ---------- */
-.bar{position:sticky;top:0;z-index:20;margin-top:16px;transition:background .3s}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#ffb43a;z-index:25}
+.bar{position:sticky;top:env(safe-area-inset-top);z-index:20;margin-top:16px;transition:background .3s}
 .bar.stuck{background:#ffe27a;box-shadow:0 4px 0 rgba(59,35,20,.15)}
 .bar-in{max-width:1150px;margin:auto;padding:12px 16px 2px}
 .search{display:flex;gap:10px}
@@ -225,6 +226,24 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
 .recipe h2,.shead p,.ing span,ol li,.ditem b,.card b,.card li,.daily b{unicode-bidi:plaintext}
 @media (max-width:640px){.hero-in{flex-direction:column-reverse;align-items:flex-start;gap:0}.mascotte{align-self:flex-end;margin:-6px 0 -30px;width:150px}.bulle{max-width:170px;font-size:12.5px;bottom:40%}.pills{padding-inline-end:70px}.shead .chef{width:72px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card{opacity:1}}
+.cart{position:relative;display:grid;place-items:center;flex:none;width:58px;border:3px solid var(--o);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--o)}
+.cart .ic{width:32px;height:32px}
+.cart b{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;border:2px solid var(--o);font-size:13px;display:grid;place-items:center}
+.cart b:empty{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.astuce{font-size:13px;color:var(--mute);margin:8px 0 0}
+.tmin{display:inline-flex;align-items:center;gap:3px;background:#fff3d6;border:2px solid var(--o);border-radius:999px;padding:0 8px;font-weight:900;cursor:pointer;white-space:nowrap}
+.tmin .ic{width:18px;height:18px}
+#chrono{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--o);border-radius:999px;padding:6px 8px 6px 12px;box-shadow:0 5px 0 var(--o);font-weight:900}
+#chrono[hidden]{display:none}
+#chrono .t{font-size:24px;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+#chrono button{border:2px solid var(--o);border-radius:999px;background:#fff3d6;font-weight:900;min-width:40px;height:40px;padding:0 10px}
+#chrono button.go{background:var(--green);color:#fff}
+#chrono.fini{animation:jelly .8s infinite;background:#ffe27a}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10000;background:var(--o);color:#fff;font-weight:900;padding:10px 18px;border-radius:999px;animation:pop .3s var(--bounce)}
+.clist label{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:2px dashed #f3d9a6}
+.clist label.ok span{text-decoration:line-through;opacity:.5}
+.clist h4{margin:16px 0 2px}
 </style>
 </head>
 <body>
@@ -331,6 +350,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
   <div class="search">
     <label><svg class="ic loupe"><use href="#i-loupe"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"></label>
     <button class="dice" id="hasard" aria-label="random"><svg class="ic"><use href="#i-de"/></svg></button>
+    <button class="cart" id="panier" aria-label="courses"><svg class="ic"><use href="#i-panier"/></svg><b id="nbCourses"></b></button>
   </div>
   <div class="chips" id="chips"></div>
 </div></div>
@@ -339,12 +359,12 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
   <div class="grid" id="grid"></div>
 </main>
 <footer id="foot"></footer>
-<dialog id="dlg"><div class="scroll" id="sheet"></div></dialog>
+<dialog id="dlg"><div class="scroll" id="sheet"></div><div id="chrono" hidden></div></dialog>
 
-<script src="recettes.js?v=1797379779"></script>
-<script src="recettes-plus.js?v=1797379779"></script>
-<script src="recettes-gen.js?v=1797379779"></script>
-<script src="recettes-variantes.js?v=1797379779"></script>
+<script src="recettes.js?v=1797382580"></script>
+<script src="recettes-plus.js?v=1797382580"></script>
+<script src="recettes-gen.js?v=1797382580"></script>
+<script src="recettes-variantes.js?v=1797382580"></script>
 <script>
 /* ---------- Textes de l'interface (6 langues) ---------- */
 const T = {
@@ -370,6 +390,14 @@ Object.entries({
   es:{pers:'pers.',sansPorc:'Sin cerdo',adapte:'Versión sin cerdo:',voirSP:'Ver la versión sin cerdo'},
   ar:{pers:'أشخاص',sansPorc:'بدون خنزير',adapte:'نسخة بدون لحم خنزير:',voirSP:'عرض النسخة بدون خنزير'},
   zh:{pers:'人',sansPorc:'无猪肉',adapte:'无猪肉版本：',voirSP:'查看无猪肉版本'}
+}).forEach(([k, v]) => Object.assign(T[k], v));
+Object.entries({
+  fr:{addC:'Ajouter à mes courses',courses:'Mes courses',vide:'Ta liste est vide. Dans une recette, coche ce que tu as déjà et touche « Ajouter à mes courses ».',vider:'Vider la liste',share:'Partager',partL:'Partager la liste',timer:'Minuteur',go:'Lancer',fini:'C’est prêt !',ajoutes:n=>n+(n>1?' ingrédients ajoutés':' ingrédient ajouté')+' à tes courses',rien:'Tout est déjà coché : rien à ajouter.',astuce:'Coche ce que tu as déjà : le reste part dans tes courses.',pour:n=>'Pour '+n+' personnes',copie:'Recette copiée : colle-la où tu veux.'},
+  en:{addC:'Add to my shopping list',courses:'My shopping list',vide:'Your list is empty. In a recipe, tick what you already have and tap “Add to my shopping list”.',vider:'Clear the list',share:'Share',partL:'Share the list',timer:'Timer',go:'Start',fini:'It’s ready!',ajoutes:n=>n+(n>1?' ingredients added':' ingredient added')+' to your list',rien:'Everything is ticked: nothing to add.',astuce:'Tick what you already have: the rest goes to your shopping list.',pour:n=>'For '+n+' people',copie:'Recipe copied: paste it anywhere.'},
+  de:{addC:'Auf meine Einkaufsliste',courses:'Meine Einkaufsliste',vide:'Deine Liste ist leer. Hake in einem Rezept ab, was du schon hast, und tippe auf „Auf meine Einkaufsliste“.',vider:'Liste leeren',share:'Teilen',partL:'Liste teilen',timer:'Timer',go:'Start',fini:'Fertig!',ajoutes:n=>n+(n>1?' Zutaten':' Zutat')+' zur Liste hinzugefügt',rien:'Alles abgehakt: nichts hinzuzufügen.',astuce:'Hake ab, was du schon hast: der Rest kommt auf die Einkaufsliste.',pour:n=>'Für '+n+' Personen',copie:'Rezept kopiert: füge es ein, wo du willst.'},
+  es:{addC:'Añadir a mi compra',courses:'Mi lista de la compra',vide:'Tu lista está vacía. En una receta, marca lo que ya tienes y toca «Añadir a mi compra».',vider:'Vaciar la lista',share:'Compartir',partL:'Compartir la lista',timer:'Temporizador',go:'Iniciar',fini:'¡Ya está listo!',ajoutes:n=>n+(n>1?' ingredientes añadidos':' ingrediente añadido')+' a tu compra',rien:'Todo está marcado: nada que añadir.',astuce:'Marca lo que ya tienes: el resto va a tu lista de la compra.',pour:n=>'Para '+n+' personas',copie:'Receta copiada: pégala donde quieras.'},
+  ar:{addC:'أضف إلى قائمة التسوق',courses:'قائمة التسوق',vide:'قائمتك فارغة. في الوصفة، ضع علامة على ما لديك ثم اضغط «أضف إلى قائمة التسوق».',vider:'إفراغ القائمة',share:'مشاركة',partL:'مشاركة القائمة',timer:'مؤقت',go:'ابدأ',fini:'جاهز!',ajoutes:n=>'أضيف '+n+' مكوّن إلى قائمتك',rien:'كل شيء محدد: لا شيء لإضافته.',astuce:'ضع علامة على ما لديك: الباقي يذهب إلى قائمة التسوق.',pour:n=>'لـ '+n+' أشخاص',copie:'نُسخت الوصفة: الصقها حيث تشاء.'},
+  zh:{addC:'加入购物清单',courses:'我的购物清单',vide:'清单是空的。在食谱中勾选你已有的食材，然后点“加入购物清单”。',vider:'清空清单',share:'分享',partL:'分享清单',timer:'计时器',go:'开始',fini:'好了！',ajoutes:n=>'已将 '+n+' 种食材加入清单',rien:'全部已勾选：没有要添加的。',astuce:'勾选你已有的食材，其余的会加入购物清单。',pour:n=>n+' 人份',copie:'食谱已复制，可粘贴到任何地方。'}
 }).forEach(([k, v]) => Object.assign(T[k], v));
 const LANGS = [['fr','FR'],['en','EN'],['de','DE'],['es','ES'],['ar','عربي'],['zh','中文']];
 const REGIONS = {
@@ -440,7 +468,7 @@ function tx(d) {
 function chargerLangue(l, fin) {
   if (l === 'fr' || TR[l]) return fin();
   const s = document.createElement('script');
-  s.src = 'tr-' + l + '.js?v=1797379779'; s.onload = s.onerror = fin;
+  s.src = 'tr-' + l + '.js?v=1797382580'; s.onload = s.onerror = fin;
   document.head.appendChild(s);
 }
 
@@ -690,12 +718,14 @@ function recette(p, d) {
           ${porc ? `<button class="sp ${sansPorc ? 'on' : ''}">${ic('sansporc')} ${sansPorc ? t().sansPorc : t().voirSP}</button>` : ''}
         </div>
         <div class="ing" id="ingList"></div>
+        <p class="astuce">${t().astuce}</p>
+        <div class="actions"><button class="sp addC">${ic('panier')} ${t().addC}</button><button class="sp partage">${ic('fleche', 'flip')} ${t().share}</button><button class="sp minu">${ic('horloge')} ${t().timer}</button></div>
         ${x.rempl.length ? `<div class="rempl">${ic('sansporc')} <b>${t().adapte}</b> ${esc(x.rempl.join(' · '))}</div>` : ''}
       </div>
       <div class="panneau"><h3>${ic('toque')} ${t().steps}</h3>
         <span class="hint">${t().tap2}</span>
         <div class="xp"><i id="prog"></i><em id="xpTxt">${t().steps2(0, x.e.length)}</em></div>
-        <ol>${x.e.map((e, i) => `<li style="animation-delay:${i * 70}ms">${esc(e)}</li>`).join('')}</ol>
+        <ol>${x.e.map((e, i) => `<li style="animation-delay:${i * 70}ms">${esc(e).replace(DUREE, (m, n) => `<span class="tmin" data-m="${n}">${ic('horloge')}${m}</span>`)}</li>`).join('')}</ol>
         <div class="bravo" id="bravo"><img src="globo.svg" alt=""><div><b>${t().bravo}</b><div class="etoiles">${ic('etoile')}${ic('etoile')}${ic('etoile')}</div>${t().miam}</div></div>
       </div>
       <div class="note">${t().note}${x.ok ? '' : '<br>' + t().frnote}</div>
@@ -719,6 +749,15 @@ function recette(p, d) {
   });
   const sp = s.querySelector('.sp');
   if (sp) sp.onclick = () => { sansPorc = !sansPorc; localStorage.setItem('sansPorc', sansPorc ? '1' : ''); chips(); recette(p, d); };
+  s.querySelector('.addC').onclick = () => {
+    const pris = [...s.querySelectorAll('#ingList label')].filter(l => !l.querySelector('input').checked).map(l => l.textContent);
+    if (!pris.length) return toast(t().rien);
+    courses.push(...pris.map(i => ({ r: x.n, i, ok: false }))); sauverCourses(); toast(t().ajoutes(pris.length));
+  };
+  s.querySelector('.partage').onclick = () => partager(x.n, `${x.n} (${nomPays(p)})\n${t().pour(pers)}\n\n${t().ing} :\n${x.i.map(i => '- ' + dose(i)).join('\n')}\n\n${t().steps} :\n${x.e.map((e, i) => (i + 1) + '. ' + e).join('\n')}\n\n${t().brand} : https://azizbena-stack.github.io/md-15c4f0/`);
+  s.querySelector('.minu').onclick = () => chrono(chronoFin ? 0 : 10);
+  s.querySelectorAll('.tmin').forEach(b => b.onclick = e => { e.stopPropagation(); chrono(+b.dataset.m, true); });
+  garderEveille();
   const lis = [...s.querySelectorAll('ol li')];
   lis.forEach(li => li.onclick = () => {
     li.classList.toggle('done');
@@ -729,6 +768,56 @@ function recette(p, d) {
     if (fini && !$('bravo').classList.contains('on')) { confettis(); setTimeout(() => $('bravo').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
     $('bravo').classList.toggle('on', fini);
   });
+}
+/* ---------- Écran allumé, courses, partage, minuteur ---------- */
+let eveil = null;
+async function garderEveille() { try { if (!eveil && navigator.wakeLock) { eveil = await navigator.wakeLock.request('screen'); eveil.addEventListener('release', () => eveil = null); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && $('dlg').open) garderEveille(); });
+function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; ($('dlg').open ? $('dlg') : document.body).appendChild(d); setTimeout(() => d.remove(), 2600); }
+let courses = JSON.parse(localStorage.getItem('courses') || '[]');
+function sauverCourses() { localStorage.setItem('courses', JSON.stringify(courses)); $('nbCourses').textContent = courses.filter(c => !c.ok).length || ''; }
+function partager(titre, texte) {
+  if (navigator.share) return navigator.share({ title: titre, text: texte }).catch(() => {});
+  if (navigator.clipboard) navigator.clipboard.writeText(texte).then(() => toast(t().copie), () => {});
+  window.open('https://wa.me/?text=' + encodeURIComponent(texte), '_blank');
+}
+function listeCourses() {
+  const par = {}; courses.forEach((c, k) => (par[c.r] = par[c.r] || []).push([c, k]));
+  $('dlg').style.setProperty('--c', '#3fbf5f');
+  $('sheet').innerHTML = `<div class="shead"><button class="round x" aria-label="×">${ic('croix')}</button><h2 class="out">${ic('panier')} ${t().courses}</h2><img class="chef" src="globo.svg" alt=""></div>
+    <div class="sbody"><div class="panneau clist">${courses.length ? Object.entries(par).map(([r, l]) => `<h4>${esc(r)}</h4>` + l.map(([c, k]) => `<label class="${c.ok ? 'ok' : ''}"><input type="checkbox" data-k="${k}" ${c.ok ? 'checked' : ''}><span>${esc(c.i)}</span></label>`).join('')).join('')
+      + `<div class="actions" style="margin-top:16px"><button class="sp partL">${ic('fleche', 'flip')} ${t().partL}</button><button class="sp vider">${ic('croix')} ${t().vider}</button></div>` : `<p>${t().vide}</p>`}</div></div>`;
+  const s = $('sheet'); s.scrollTop = 0;
+  s.querySelector('.x').onclick = () => $('dlg').close();
+  s.querySelectorAll('.clist input').forEach(c => c.onchange = () => { courses[c.dataset.k].ok = c.checked; c.parentNode.classList.toggle('ok', c.checked); sauverCourses(); });
+  const v = s.querySelector('.vider'); if (v) v.onclick = () => { courses = []; sauverCourses(); listeCourses(); };
+  const pl = s.querySelector('.partL'); if (pl) pl.onclick = () => partager(t().courses, t().courses + ' :\n' + Object.entries(par).map(([r, l]) => r + '\n' + l.filter(([c]) => !c.ok).map(([c]) => '- ' + c.i).join('\n')).join('\n\n'));
+  if (!$('dlg').open) { document.body.classList.add('ouvert'); $('dlg').showModal(); }
+}
+$('panier').onclick = listeCourses;
+sauverCourses();
+const DUREE = /(\d+)\s*(?:min(?:utes?)?\b|Min\.?|分钟|دقيقة|دقائق)/g;
+let chronoFin = 0, chronoReste = 0, chronoTic = null;
+function bip() {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7, 1.4, 1.75, 2.1].forEach(t0 => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.3, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t0 + .3); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + .3); }); } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+}
+function chrono(min, lancer) {
+  const c = $('chrono'); c.hidden = false; c.classList.remove('fini');
+  if (min) { chronoReste = min * 60; chronoFin = 0; clearInterval(chronoTic); }
+  const aff = () => { const r = chronoFin ? Math.max(0, Math.round((chronoFin - Date.now()) / 1000)) : chronoReste; return String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'); };
+  const dessin = () => {
+    c.innerHTML = `${ic('horloge')}<button data-d="-60">−1</button><span class="t">${aff()}</span><button data-d="60">+1</button><button class="go">${chronoFin ? '❚❚' : '▶'}</button><button class="stop">×</button>`;
+    c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { if (chronoFin) chronoFin = Math.max(Date.now() + 1000, chronoFin + +b.dataset.d * 1000); else chronoReste = Math.max(60, chronoReste + +b.dataset.d); dessin(); });
+    c.querySelector('.go').onclick = () => { chronoFin ? (chronoReste = Math.round((chronoFin - Date.now()) / 1000), chronoFin = 0, clearInterval(chronoTic)) : demarrer(); dessin(); };
+    c.querySelector('.stop').onclick = () => { clearInterval(chronoTic); chronoFin = 0; c.hidden = true; };
+  };
+  const demarrer = () => {
+    chronoFin = Date.now() + chronoReste * 1000; clearInterval(chronoTic);
+    chronoTic = setInterval(() => { const tt = c.querySelector('.t'); if (tt) tt.textContent = aff(); if (Date.now() >= chronoFin) { clearInterval(chronoTic); chronoFin = 0; chronoReste = 60; c.classList.add('fini'); c.querySelector('.t').textContent = t().fini; c.querySelector('.go').textContent = '▶'; bip(); toast(t().fini); } }, 500);
+  };
+  if (lancer) demarrer();
+  dessin();
 }
 function confettis() {
   const couleurs = ['#ff4b3e','#ffd23f','#3fbf5f','#2f95dd','#ff9a1f','#f0466e'];
@@ -741,7 +830,7 @@ function confettis() {
 
 /* ---------- Divers ---------- */
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
-$('dlg').addEventListener('close', () => document.body.classList.remove('ouvert'));
+$('dlg').addEventListener('close', () => { document.body.classList.remove('ouvert'); if (eveil) eveil.release().catch(() => {}); if (!chronoFin) $('chrono').hidden = true; });
 let tq; $('q').addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { montrer = 60; render(); }, 120); });
 function surprise(btn) {
   btn.classList.remove('roll'); void btn.offsetWidth; btn.classList.add('roll');

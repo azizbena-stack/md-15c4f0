@@ -341,10 +341,10 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
 <footer id="foot"></footer>
 <dialog id="dlg"><div class="scroll" id="sheet"></div></dialog>
 
-<script src="recettes.js?v=1797375141"></script>
-<script src="recettes-plus.js?v=1797375141"></script>
-<script src="recettes-gen.js?v=1797375141"></script>
-<script src="recettes-variantes.js?v=1797375141"></script>
+<script src="recettes.js?v=1797379779"></script>
+<script src="recettes-plus.js?v=1797379779"></script>
+<script src="recettes-gen.js?v=1797379779"></script>
+<script src="recettes-variantes.js?v=1797379779"></script>
 <script>
 /* ---------- Textes de l'interface (6 langues) ---------- */
 const T = {
@@ -440,7 +440,7 @@ function tx(d) {
 function chargerLangue(l, fin) {
   if (l === 'fr' || TR[l]) return fin();
   const s = document.createElement('script');
-  s.src = 'tr-' + l + '.js?v=1797375141'; s.onload = s.onerror = fin;
+  s.src = 'tr-' + l + '.js?v=1797379779'; s.onload = s.onerror = fin;
   document.head.appendChild(s);
 }
 
@@ -483,8 +483,8 @@ function daily() {
 /* ---------- Filtres ---------- */
 function chips() {
   const all = [['Tous', ic('globe') + ' ' + t().all, '#ff4b3e'], ['Favoris', ic('coeur') + ' ' + t().favs, '#e8325a'], ...Object.entries(REGIONS).map(([k, v]) => [k, ic(v.e) + ' ' + v.t[lang], v.c])];
-  $('chips').innerHTML = `<button class="chip sp-chip ${sansPorc ? 'on' : ''}" style="--c:#3fbf5f">${ic('sansporc')} ${t().sansPorc}</button>` +
-    all.map(([k, lab, c]) => `<button class="chip ${k===region?'on':''}" style="--c:${c}" data-r="${esc(k)}">${lab}</button>`).join('');
+  $('chips').innerHTML = all.map(([k, lab, c]) => `<button class="chip ${k===region?'on':''}" style="--c:${c}" data-r="${esc(k)}">${lab}</button>`).join('') +
+    `<button class="chip sp-chip ${sansPorc ? 'on' : ''}" style="--c:#3fbf5f">${ic('sansporc')} ${t().sansPorc}</button>`;
   $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
     if (b.classList.contains('sp-chip')) { sansPorc = !sansPorc; localStorage.setItem('sansPorc', sansPorc ? '1' : ''); }
     else region = b.dataset.r;
